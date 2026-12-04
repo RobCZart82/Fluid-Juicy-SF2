@@ -12,7 +12,7 @@ python3 scripts/build_macos_installer.py /path/to/Fluid-Juicy-SF2 \
   --version 1.0.0 --output /path/to/Fluid-Juicy-SF2-preview.pkg
 ```
 
-Use the version of the input build. Current builds use 1.0.0 for the first
+The requested version must match the input build record and both macOS bundles. Current builds use 1.0.0 for the first
 release of this fork. Older development previews inherited version 3.1.1.
 
 The script verifies signatures and matching arm64/x86_64 architecture, stages

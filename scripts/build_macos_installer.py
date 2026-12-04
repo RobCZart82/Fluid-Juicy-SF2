@@ -23,11 +23,17 @@ def main():
     record = json.loads((source / 'binary-verification.json').read_text())
     products = [('Fluid_Juicy_SF2.app', 'Applications'),
                 ('Fluid_Juicy_SF2.vst3', 'Library/Audio/Plug-Ins/VST3')]
+    build_record = json.loads((source / 'build-record.json').read_text(encoding='utf-8'))
+    if build_record.get('version') != args.version:
+        raise RuntimeError('Requested installer version differs from the build record')
     arches = set()
     for name, _ in products:
         bundle = source / name
         if not bundle.is_dir() or bundle.is_symlink():
             raise RuntimeError(f'Missing real bundle directory: {bundle}')
+        with (bundle / 'Contents/Info.plist').open('rb') as stream:
+            if plistlib.load(stream).get('CFBundleShortVersionString') != args.version:
+                raise RuntimeError(f'Bundle version differs from the requested installer version: {bundle}')
         binary = bundle / 'Contents/MacOS/Fluid_Juicy_SF2'
         arch = subprocess.check_output(['lipo', '-archs', str(binary)], text=True).strip()
         if arch not in ('arm64', 'x86_64') or record[name]['architecture'] != arch:
