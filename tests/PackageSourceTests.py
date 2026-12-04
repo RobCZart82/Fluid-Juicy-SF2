@@ -17,6 +17,48 @@ from check_source_bundle import extract_sources
 import build
 
 
+class MacInstallerVersion(unittest.TestCase):
+    def test_direct_builder_checks_record_and_bundle_versions(self):
+        import plistlib
+        from build_macos_installer import main
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            products = ('Fluid_Juicy_SF2.app', 'Fluid_Juicy_SF2.vst3')
+            (root / 'build-record.json').write_text('{"version":"1.0.0"}', encoding='utf-8')
+            (root / 'binary-verification.json').write_text(
+                json.dumps({name: {'architecture': 'arm64'} for name in products}))
+            (root / 'LICENSE.txt').touch()
+            for name in products:
+                info = root / name / 'Contents/Info.plist'
+                info.parent.mkdir(parents=True)
+                info.write_bytes(plistlib.dumps({'CFBundleShortVersionString': '1.0.0'}))
+            output = root / 'preview.pkg'
+            argv = ['builder', str(root), '--version', '9.0.0', '--output', str(output)]
+            def package(command, **kwargs):
+                if command[:2] == ['pkgbuild', '--analyze']:
+                    Path(command[-1]).write_bytes(plistlib.dumps([]))
+                elif command[0] == 'pkgbuild':
+                    self.assertEqual(command[command.index('--version') + 1], '1.0.0')
+                    output.write_bytes(b'fixture')
+
+            with patch.object(sys, 'argv', argv), \
+                 patch('build_macos_installer.subprocess.check_output', return_value='arm64'), \
+                 patch('build_macos_installer.subprocess.run', side_effect=package) as run:
+                with self.assertRaisesRegex(RuntimeError, 'build record'):
+                    main()
+                run.assert_not_called()
+                argv[3] = '1.0.0'
+                info = root / products[0] / 'Contents/Info.plist'
+                info.write_bytes(plistlib.dumps({'CFBundleShortVersionString': '0.9.0'}))
+                with self.assertRaisesRegex(RuntimeError, 'Bundle version'):
+                    main()
+                run.assert_not_called()
+                info.write_bytes(plistlib.dumps({'CFBundleShortVersionString': '1.0.0'}))
+                main()
+                self.assertTrue(output.with_suffix('.pkg.sha256').is_file())
+
+
 class SourcePackaging(unittest.TestCase):
     def test_exported_alias_hash_verifies_after_portable_extraction(self):
         @contextmanager
