@@ -96,5 +96,6 @@ warning steps before installing:
 - [English installation guide (PDF)](docs/install/Fluid-Juicy-SF2-Installation-EN.pdf)
 - [Magyar telepítési útmutató (PDF)](docs/install/Fluid-Juicy-SF2-Installation-HU.pdf)
 
-Each planned installer includes VST3 and standalone; no SoundFonts are bundled.
-Windows EXE packaging and clean-machine acceptance remain pending.
+Choose the Apple Silicon PKG, Intel PKG or Windows x64 EXE. Each installs
+VST3 and standalone without SoundFonts. For older 3.1.1 previews, follow
+the [migration steps](docs/INSTALLER_PREVIEW.md#transition-from-the-inherited-311-preview).

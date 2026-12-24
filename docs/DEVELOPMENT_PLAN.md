@@ -1,23 +1,35 @@
 # Development gates
 
-Current audit and implementation status: [bug ledger](BUG_LEDGER.md) · [2026-11-10 audit](AUDIT-2026-11-10.md).
+## v1.0.0 release order
 
-1. **Desktop preview packages:** VST3/standalone and corresponding pinned source
-   for macOS arm64, macOS Intel and Windows x64; architecture checks and checksums.
-   Validate each platform's actual CI package before calling it available.
-2. **REAPER acceptance:** scan/name/vendor, SF2/SF3 loading, missing/moved bank
-   handling, saved-project recall, sample-rate changes and multiple instances.
-   Record OS, host version, architecture and exact commit for each result.
-3. **Audio reliability:** measure headroom at high polyphony, inspect UI locks
-   and parameter notifications on audio paths, and stress bank changes/offline render.
-4. **Distribution:** Windows 10 and minimum macOS clean-machine tests, runtime
-   dependencies, signing/notarization and installation/upgrade behavior.
-5. **Multitimbral acceptance:** 16-part routing, per-part bank/program/state and
-   mixer are implemented on the development branch; validate real banks and
-   16-track REAPER routing. Full GM2/GS conformance remains a separate gate.
+[Development log and evidence](DEVELOPMENT_LOG.md) · [Bug ledger](BUG_LEDGER.md)
 
-CI success covers its automated checks, not every DAW or SoundFont. No stable
-release is implied by this plan. Original plugin IDs/state remain preserved.
+1. **Verify one candidate.** Check Windows EXE and VST3 version resources
+   against the build record. Build all three unsigned installers from one
+   revision. Record the actual build SHA, workflow links and installer hashes.
+   Keep the corresponding sources, notices and checksums with each artifact.
+2. **Start in REAPER on Apple Silicon.** Back up a 3.1.1 project and follow
+   the [manual transition](INSTALLER_PREVIEW.md#transition-from-the-inherited-311-preview).
+   Confirm a single scanned instrument, standalone launch and Legacy omni recall.
+   In a new project route tracks 2–17 to channels 1–16 on track 1. Change
+   one part's program, volume, pan and expression and check the other parts
+   remain unchanged. Check drums on channel 10. Save, quit, reopen and compare.
+   Repeat with TyRoland Fixedup10 and Live HQ Natural V3.0.
+3. **Repeat on Intel macOS and clean Windows 10 x64.** Include minimum OS
+   checks, missing runtime behavior and duplicate plug-in detection. Record
+   unavailable hardware as untested. Hosted installation checks alone cannot
+   establish DAW compatibility.
+4. **Stress the candidate.** Test SF3, moved and corrupt banks, switching
+   during sustained notes, multiple instances, sample-rate changes, offline
+   tails and [headroom](REAL_BANK_ACCEPTANCE.md). Check 600 × 370 and scaled
+   displays. Fix reproducible failures and rerun affected cases on the new build.
+5. **Prepare publication.** Finish separate English and Hungarian PDF manuals
+   with color screenshots, matching contents, headings kept with their text,
+   unsigned installation, omni and 16-part routing. Recheck final packages,
+   source rebuilds and licenses. Publish only after explicit approval.
+
+Developer signing and notarization are future options. Full GM2/GS conformance
+is deferred beyond v1.0.0. The sections below retain design and test history.
 
 ## SoundFont drop folders
 

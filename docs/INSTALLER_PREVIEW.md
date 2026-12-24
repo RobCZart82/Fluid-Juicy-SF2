@@ -28,11 +28,8 @@ Keep the original development ZIP, corresponding-source.tar.gz and dependency
 notices with the installer. Signature checks establish integrity of the signed
 bundle, not publisher trust or authenticity of an ad-hoc signature.
 
-Before release: Developer ID signing/notarization; clean-machine install and
-upgrade tests; minimum OS and architecture checks; existing user-level plugin
-copies and duplicate scan behavior; Windows EXE implementation and runtime
-prerequisite handling. The local PKG payload smoke test is not installation or
-REAPER acceptance. No release is published by this script.
+For v1.0.0 the PKGs and EXE are unsigned. Developer ID signing and
+notarization are optional future work. See the [release checks](DEVELOPMENT_PLAN.md).
 
 ## Automated native package checks
 
@@ -41,9 +38,9 @@ ZIP before artifact upload. It extracts the package, reads the app version,
 builds the PKG and checks that both executable payload paths and the license
 are present. The requested architecture must match both products. The PKG,
 SHA-256 sidecar and payload listing are uploaded alongside the ZIP and source
-archive. No installer runs on the runner yet: these checks establish package
-construction and contents, not successful installation, launch or compatibility
-with older macOS versions. Windows packaging is unchanged by this step.
+archive. Both workflows use `--install-on-runner` to install and reinstall
+the same package on disposable native runners. Launch, older macOS versions,
+preview migration and REAPER still need separate testing.
 
 ## Windows unsigned preview EXE
 

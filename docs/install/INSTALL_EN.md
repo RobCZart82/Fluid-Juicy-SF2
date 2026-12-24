@@ -1,18 +1,22 @@
 ## How to install
 
-Fluid Juicy SF2 | English | 15 November 2026
+Fluid Juicy SF2 | English | 24 December 2026
 
 ## Before you begin
 
-Development preview: no stable v1.0.0 release is published yet. macOS PKG packaging is in development; Windows EXE packaging is planned. These instructions describe the intended installer workflow, not proof of completed installation testing.
+Development preview. The 1.0.0 PKG and EXE installers are still being tested. No stable release is available yet.
 
 ## Downloads and trust
 
-Download only from github.com/RobCZart82/Fluid-Juicy-SF2 Releases (or a development artifact linked by the maintainer). Choose macOS arm64 for Apple Silicon, macOS x86_64 for Intel, or Windows x64. Each installer is intended to contain VST3 and standalone. SoundFonts are not included. Keep the matching source archive and license notices.
+Download only from github.com/RobCZart82/Fluid-Juicy-SF2 Releases (or a development artifact linked by the maintainer). Choose macOS arm64 for Apple Silicon, macOS x86_64 for Intel, or Windows x64. Each installer contains VST3 and standalone. SoundFonts are not included. Keep the matching source archive and license notices.
 
 ## Why a warning appears
 
 Installers do not have a verified publisher signature. macOS apps may have an ad-hoc signature, which does not verify the developer; they are not Apple-notarized. Windows builds are unsigned. A checksum can detect changes against the published value but does not prove that a download is safe.
+
+## Moving from preview 3.1.1
+
+Back up projects and close audio applications. The new version number is lower. On Windows uninstall the older preview first. On macOS move the old app and all old VST3 copies outside installation and scan folders. Keep your SoundFonts. Test the transition on a project copy first.
 
 ## macOS: allow this installer
 
@@ -23,7 +27,7 @@ Installers do not have a verified publisher signature. macOS apps may have an ad
 
 ## macOS: launch and scan
 
-The intended locations are /Applications/Fluid_Juicy_SF2.app and /Library/Audio/Plug-Ins/VST3/Fluid_Juicy_SF2.vst3. Open the app from Applications. A separate first-launch warning may require its own Privacy & Security exception. Reopen REAPER and rescan VST3 if needed; select Fluid Juicy SF2 (RobCZart82). Avoid a duplicate older VST3 in ~/Library/Audio/Plug-Ins/VST3/.
+The installation locations are /Applications/Fluid_Juicy_SF2.app and /Library/Audio/Plug-Ins/VST3/Fluid_Juicy_SF2.vst3. Open the app from Applications. A separate first-launch warning may require its own Privacy & Security exception. Reopen REAPER and rescan VST3 if needed; select Fluid Juicy SF2 (RobCZart82). Avoid a duplicate older VST3 in ~/Library/Audio/Plug-Ins/VST3/.
 
 ## If macOS still refuses
 
@@ -31,14 +35,14 @@ A plug-in may be blocked during the host scan; dismiss the warning, inspect Priv
 
 ## Windows installation
 
-Windows x64 | intended EXE workflow
+Windows x64 | EXE
 
 ## SmartScreen and UAC
 
 1. Close REAPER and other hosts; open the downloaded installer EXE.
 2. If Microsoft Defender SmartScreen says Windows protected your PC, choose More info. If Run anyway is offered, use it only after checking the filename and trusted source.
 3. A User Account Control prompt may show Unknown publisher. Approve only for the expected installer if you chose to continue.
-4. Follow the installer and include both VST3 and standalone. Windows installer implementation and its exact choices are still pending.
+4. Complete setup to install both the VST3 plug-in and the standalone app.
 
 ## If continuation is unavailable
 
@@ -46,7 +50,7 @@ Smart App Control, an administrator policy, Windows in S mode or malware protect
 
 ## After installation
 
-The intended VST3 location is C:\Program Files\Common Files\VST3\Fluid_Juicy_SF2.vst3. Standalone installation location and shortcuts will be finalized with the Windows installer. Reopen REAPER and rescan VST3. If a Visual C++ runtime is required, use Microsoft’s official x64 redistributable; never obtain missing DLLs from download sites.
+The VST3 location is C:\Program Files\Common Files\VST3\Fluid_Juicy_SF2.vst3. Launch the standalone app from the Start menu. Reopen REAPER and rescan VST3. If a Visual C++ runtime is required, use Microsoft’s official x64 redistributable; never obtain missing DLLs from download sites.
 
 ## First sound
 
