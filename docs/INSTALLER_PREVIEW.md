@@ -48,6 +48,10 @@ The Windows CI now compiles `installers/windows/FluidJuicySF2.iss` using the
 runner-installed Inno Setup 6 compiler. The build fails explicitly if ISCC is
 unavailable; it does not download an unverified installer compiler. The input
 is the verified development ZIP. Both product binaries must be x64 PE32+.
+Before ZIP creation and again before Inno Setup runs, Windows PowerShell reads
+the fixed numeric file and product versions from the standalone EXE and inner
+VST3 binary. Both must match the build version with a zero revision (1.0.0.0
+for 1.0.0). See `binary-verification.json` in the ZIP for the recorded values.
 
 The installer includes the standalone under Program Files/Fluid Juicy SF2, the
 complete VST3 bundle under Common Files/VST3, both installation PDFs, project

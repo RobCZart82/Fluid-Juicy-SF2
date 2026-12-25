@@ -4,6 +4,7 @@ import hashlib
 import json
 from contextlib import contextmanager
 from pathlib import Path
+import struct
 import subprocess
 import sys
 import tarfile
@@ -15,6 +16,31 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 from package_desktop import git_source_archive, archive_sources
 from check_source_bundle import extract_sources
 import build
+
+
+class WindowsBinaryVersion(unittest.TestCase):
+    def test_numeric_versions_must_both_match(self):
+        from package_desktop import verify_pe
+
+        header = bytearray(160)
+        header[:2] = b'MZ'
+        struct.pack_into('<I', header, 0x3c, 128)
+        struct.pack_into('<4sH', header, 128, b'PE\0\0', 0x8664)
+        struct.pack_into('<H', header, 152, 0x20b)
+        with tempfile.TemporaryDirectory() as directory, patch('package_desktop.windows_versions') as read:
+            binary = Path(directory) / 'Fluid Juicy SF2.vst3'
+            binary.write_bytes(header)
+            valid = {'fileVersion': '1.0.0.0', 'productVersion': '1.0.0.0'}
+            read.return_value = valid
+            evidence = verify_pe(binary, '1.0.0')
+            read.assert_called_once_with(binary)
+            for field in valid:
+                self.assertEqual(evidence[field], valid[field])
+                for wrong in ('3.1.1.0', '1.0.0.1', '0.0.0.0', None):
+                    with self.subTest(field=field, wrong=wrong):
+                        read.return_value = {**valid, field: wrong}
+                        with self.assertRaisesRegex(RuntimeError, field):
+                            verify_pe(binary, '1.0.0')
 
 
 class MacInstallerVersion(unittest.TestCase):

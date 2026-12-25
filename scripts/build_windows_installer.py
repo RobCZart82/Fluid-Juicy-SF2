@@ -35,8 +35,8 @@ def main():
         version = project_version()
         if record.get('version') != version:
             raise RuntimeError('Windows ZIP version differs from the source version')
-        verify_pe(source / 'Fluid_Juicy_SF2.exe')
-        verify_pe(source / 'Fluid_Juicy_SF2.vst3/Contents/x86_64-win/Fluid_Juicy_SF2.vst3')
+        verify_pe(source / 'Fluid_Juicy_SF2.exe', version)
+        verify_pe(source / 'Fluid_Juicy_SF2.vst3/Contents/x86_64-win/Fluid_Juicy_SF2.vst3', version)
         script = Path(__file__).resolve().parents[1] / 'installers/windows/FluidJuicySF2.iss'
         subprocess.run([str(args.compiler.resolve()), f'/DInputDir={source}',
                         f'/DOutputDir={distribution}', f'/DProductVersion={version}', str(script)], check=True)
