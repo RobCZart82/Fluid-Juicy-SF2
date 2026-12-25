@@ -7,6 +7,7 @@ import hashlib
 import json
 import io
 from pathlib import Path
+import os
 import platform
 import plistlib
 import shutil
@@ -18,7 +19,23 @@ import tempfile
 from build import ROOT, PINS, clean_revision, desktop_products, product_manifest, project_version, run
 
 
-def verify_pe(path):
+def windows_versions(path):
+    # Read fixed numeric fields without loading the plug-in or parsing localized text.
+    command = """
+    $ErrorActionPreference = 'Stop'
+    $v = [System.Diagnostics.FileVersionInfo]::GetVersionInfo($env:FJ_BINARY_PATH)
+    @{
+        fileVersion = @($v.FileMajorPart, $v.FileMinorPart, $v.FileBuildPart, $v.FilePrivatePart) -join '.'
+        productVersion = @($v.ProductMajorPart, $v.ProductMinorPart, $v.ProductBuildPart, $v.ProductPrivatePart) -join '.'
+    } | ConvertTo-Json -Compress
+    """
+    output = subprocess.check_output(
+        ['powershell.exe', '-NoProfile', '-NonInteractive', '-Command', command],
+        env={**os.environ, 'FJ_BINARY_PATH': str(path.resolve())}, text=True)
+    return json.loads(output)
+
+
+def verify_pe(path, version):
     with path.open('rb') as stream:
         if stream.read(2) != b'MZ':
             raise RuntimeError(f'Not a PE executable: {path}')
@@ -30,7 +47,13 @@ def verify_pe(path):
         magic = struct.unpack('<H', stream.read(2))[0]
     if signature != b'PE\0\0' or machine != 0x8664 or magic != 0x20b:
         raise RuntimeError(f'Expected Windows x64 PE32+ binary: {path}')
-    return {'architecture': 'x86_64', 'format': 'PE32+'}
+    versions = windows_versions(path)
+    # JUCE pads the three-component CMake version with a zero revision.
+    for field in ('fileVersion', 'productVersion'):
+        actual = versions.get(field)
+        if actual != f'{version}.0':
+            raise RuntimeError(f'{path}: expected {field} {version}.0, got {actual!r}')
+    return {'architecture': 'x86_64', 'format': 'PE32+', **versions}
 
 
 @contextmanager
@@ -155,7 +178,7 @@ def main():
                 evidence[bundle.name] = {'architecture': arch, 'dependencies': dependencies}
             else:
                 binary = target / 'Contents/x86_64-win/Fluid_Juicy_SF2.vst3' if target.suffix == '.vst3' else target
-                evidence[bundle.name] = verify_pe(binary)
+                evidence[bundle.name] = verify_pe(binary, record['version'])
         (stage / 'build-record.json').write_text(json.dumps(record, indent=2), encoding='utf-8')
         shutil.copy2(ROOT / 'LICENSE.txt', stage)
         for guide in (ROOT / 'docs/install').glob('*.pdf'):

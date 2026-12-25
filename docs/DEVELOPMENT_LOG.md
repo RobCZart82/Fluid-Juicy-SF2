@@ -1,5 +1,12 @@
 # Development log
 
+## 2026-12-25 · Windows version checks
+
+Added [binary version checks](INSTALLER_PREVIEW.md#windows-unsigned-preview-exe)
+at both packaging stages. Regression tests simulate stale, missing and incorrect
+revision fields. Real PE resource reads require Windows CI. Also isolated the
+source export test fixture so discovery and direct execution use the same pins.
+
 ## 2026-12-24 · v1.0.0 readiness review
 
 Reviewed master `a975137` against the desktop workflows, packaging scripts,
