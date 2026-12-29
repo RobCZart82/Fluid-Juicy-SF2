@@ -21,6 +21,9 @@ class ExportedSources(unittest.TestCase):
         self.dependency = self.bundle / 'dependencies/stub'
         self.dependency.mkdir(parents=True)
         self.revision = 'a' * 40
+        pins = patch.object(build, 'PINS', {'stub': ('https://invalid.example/stub', self.revision)})
+        pins.start()
+        self.addCleanup(pins.stop)
         self.manifest = {'format': 1, 'repositories': {}}
         for repository in [self.plugin, self.dependency]:
             (repository / 'source.txt').write_bytes(b'original source\n')
@@ -78,5 +81,4 @@ class ExportedSources(unittest.TestCase):
 
 
 if __name__ == '__main__':
-    with patch.object(build, 'PINS', {'stub': ('https://invalid.example/stub', 'a' * 40)}):
-        unittest.main()
+    unittest.main()
