@@ -85,3 +85,7 @@ reported the saved selection as already applied.
 Replayed bank controllers and channel-state transfer now invalidate that cache,
 so the saved/UI bank-program intent is resolved again. A separate audio assertion
 preserves ordinary live Bank Select followed by Program Change in a later block.
+
+## Local diagnostics
+
+See [bank comparison and 16-channel timing](../tools/README.md).

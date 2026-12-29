@@ -1,5 +1,10 @@
 # Development log
 
+## 2026-12-29 · Local bank diagnostics
+
+Added [SF2/SF3 inventory, playback comparison and 16-channel timing](../tools/README.md).
+The tools use external banks or generated fixtures. No bank audio is included.
+
 ## 2026-12-25 · Windows version checks
 
 Added [binary version checks](INSTALLER_PREVIEW.md#windows-unsigned-preview-exe)
