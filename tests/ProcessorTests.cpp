@@ -8,6 +8,7 @@
 #include "HostStateTests.h"
 #include "PartTests.h"
 #include "BankAcceptance.h"
+#include "../tools/BankBenchmark.h"
 #include "OutputMeterTests.h"
 #include "SF3Tests.h"
 #include "../Source/SoundFontLibrary.h"
@@ -22,6 +23,8 @@ int main(int argc, char** argv) {
         return 0;
     }
     juce::ScopedJuceInitialiser_GUI initialise;
+    if (argc == 3 && String(argv[1]) == "--bank-benchmark")
+        return benchmarkBank(argv[2]);
     if (argc == 4 && (String(argv[1]) == "--bank-audit" || String(argv[1]) == "--bank-smoke"))
         return runBankAcceptance(argv[2], argv[3], String(argv[1]) == "--bank-audit");
     if (argc == 3 && String(argv[1]) == "--sf3-regressions")
