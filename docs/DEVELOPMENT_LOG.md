@@ -65,3 +65,10 @@ Keep [earlier reliability findings](BUG_LEDGER.md) as historical evidence.
 | Candidate commit / run / installer SHA-256 | OS / CPU / REAPER | Bank / project | Scenario | Expected vs observed | Result / issue |
 | --- | --- | --- | --- | --- | --- |
 | Unassigned | macOS arm64 | TyRoland Fixedup10 | 16-part save and reopen | Same routing, programs and mix after restart | Pending |
+
+### 1.0.0 distribution review after PR #46
+
+- Removed historical builds from source exports without changing the Git checkout.
+- Added upstream notices to both installer formats, byte comparisons during
+  candidate review and instructions for relinking modified LGPL libraries.
+- Supersede the 9a0260e installer set. Repeat all platform checks before tagging.

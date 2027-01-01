@@ -1,13 +1,15 @@
 """Check three downloaded desktop artifacts and print a local acceptance manifest."""
 import argparse
 import hashlib
+import io
 import json
 from pathlib import Path
 import re
 import tarfile
 import zipfile
 
-from build import PINS, project_version
+from notices import REQUIRED
+from build import ROOT, PINS, project_version
 
 TARGETS = {
     'macos-arm64': 'Fluid-Juicy-SF2-macos-arm64-preview.pkg',
@@ -37,6 +39,13 @@ def check_package(directory, target, commit, version):
         hashes[path.name] = actual
 
     with zipfile.ZipFile(archive) as package:
+        credit = package.read('Fluid-Juicy-SF2/THIRD-PARTY.txt').replace(b'\r\n', b'\n')
+        if credit != (ROOT / 'THIRD-PARTY.txt').read_bytes().replace(b'\r\n', b'\n'):
+            raise ValueError(f'{target}: attribution text mismatch')
+        with zipfile.ZipFile(io.BytesIO(package.read('Fluid-Juicy-SF2/THIRD-PARTY.zip'))) as legal:
+            if REQUIRED - set(legal.namelist()) or legal.testzip():
+                raise ValueError(f'{target}: missing or corrupt notices')
+            notices = {name: legal.read(name) for name in legal.namelist()}
         record = json.loads(package.read('Fluid-Juicy-SF2/build-record.json'))
     system, arch = target.split('-')
     expected = {'source_commit': commit, 'version': version, 'arch': arch,
@@ -48,6 +57,12 @@ def check_package(directory, target, commit, version):
         raise ValueError(f'{target}: unexpected platform')
 
     with tarfile.open(source, 'r:gz') as bundle:
+        if any(m.name.startswith('fluid-juicy-sf2/archives/') for m in bundle):
+            raise ValueError(f'{target}: historical build in source archive')
+        for name, data in notices.items():
+            entry = bundle.getmember('dependencies/' + name)
+            if not entry.isfile() or bundle.extractfile(entry).read() != data:
+                raise ValueError(f'{target}: notice differs from source: {name}')
         member = bundle.getmember('source-manifest.json')
         if not member.isfile():
             raise ValueError(f'{target}: invalid source manifest')

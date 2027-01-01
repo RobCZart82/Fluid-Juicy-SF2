@@ -18,3 +18,24 @@ and license texts when redistributing. See the upstream notices for
 GCEM, Signalsmith, Ogg, Vorbis, FLAC, Opus and the VST3 SDK.
 This software is based in part on the work of the Independent JPEG Group.
 The collection includes notices for optional and build-only components.
+
+Windows setup created with Inno Setup (Jordan Russell and Martijn Laan).
+See https://jrsoftware.org/inno-setup for the installer project.
+
+Relinking your own changes (in a separate copy of the source archive)
+1. Follow README.md to build the unmodified export once. Keep its build
+   tree. Work from fluid-juicy-sf2. For the default Apple Silicon build,
+   B below means build/arm64. Substitute the absolute build directory
+   with its architecture suffix on other systems, e.g. C:/fj-build/x86_64.
+2. Edit the library sources under ../dependencies/sndfile or
+   ../dependencies/fluidsynth. Use the configured CMake trees below
+   instead of rerunning the release script, which verifies pinned hashes.
+   Replace B with the actual directory in each command.
+   cmake --build B/sndfile --config Release
+   cmake --install B/sndfile --config Release
+   cmake --build B/fluidsynth --config Release
+   cmake --install B/fluidsynth --config Release
+   cmake --build B/plugin --config Release --target JuicySFPlugin_VST3 JuicySFPlugin_Standalone JuicyRegressionTests
+   ctest --test-dir B/plugin -C Release --output-on-failure
+3. Use the rebuilt products under B/plugin/JuicySFPlugin_artefacts/Release.
+   The original release hashes and build record no longer apply.

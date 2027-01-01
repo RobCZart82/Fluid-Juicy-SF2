@@ -45,6 +45,13 @@ class CandidateTests(unittest.TestCase):
             if system == 'windows':
                 license_text = license_text.replace('\n', '\r\n')
             package.writestr('Fluid-Juicy-SF2/LICENSE.txt', license_text)
+            from notices import REQUIRED
+            texts = io.BytesIO()
+            with zipfile.ZipFile(texts, 'w') as legal:
+                for name in REQUIRED:
+                    legal.writestr(name, b'notice')
+            package.writestr('Fluid-Juicy-SF2/THIRD-PARTY.zip', texts.getvalue())
+            package.write(build.ROOT / 'THIRD-PARTY.txt', 'Fluid-Juicy-SF2/THIRD-PARTY.txt')
             for manual in (build.ROOT / 'docs/install').glob('*.pdf'):
                 package.write(manual, 'Fluid-Juicy-SF2/' + manual.name)
         source = directory / 'corresponding-source.tar.gz'
@@ -54,6 +61,10 @@ class CandidateTests(unittest.TestCase):
         for name in ('gcem', 'signalsmith-audio-basics'):
             repos['dependencies/fluidsynth/' + name] = {'revision': submodule or self.commit}
         with tarfile.open(source, 'w:gz') as bundle:
+            for name in REQUIRED:
+                entry = tarfile.TarInfo('dependencies/' + name)
+                entry.size = 6
+                bundle.addfile(entry, io.BytesIO(b'notice'))
             content = json.dumps({'repositories': repos}).encode()
             member = tarfile.TarInfo('source-manifest.json')
             member.size = len(content)
@@ -266,10 +277,6 @@ class SourcePackaging(unittest.TestCase):
                     self.fail('failed producer must not return an archive')
 
 
-if __name__ == '__main__':
-    unittest.main()
-
-
 class NoticeTests(unittest.TestCase):
     def test_exact_license_bytes_and_missing_or_legacy_inputs(self):
         import notices
@@ -296,3 +303,7 @@ class NoticeTests(unittest.TestCase):
             make(files + ['fluid-juicy-sf2/archives/legacy/old.dll'])
             with self.assertRaisesRegex(ValueError, 'Historical files'):
                 notices.collect_notices(source, target)
+
+
+if __name__ == '__main__':
+    unittest.main()
