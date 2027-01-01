@@ -93,8 +93,8 @@ Original author notices are retained. SoundFonts have their own licenses.
 Installers are unsigned and macOS builds are not notarized. Read the platform
 warning steps before installing:
 
-- [English installation guide (PDF)](docs/install/Fluid-Juicy-SF2-Installation-EN.pdf)
-- [Magyar telepítési útmutató (PDF)](docs/install/Fluid-Juicy-SF2-Installation-HU.pdf)
+- [English user manual (PDF)](docs/install/Fluid-Juicy-SF2-Installation-EN.pdf)
+- [Magyar felhasználói kézikönyv (PDF)](docs/install/Fluid-Juicy-SF2-Installation-HU.pdf)
 
 Choose the Apple Silicon PKG, Intel PKG or Windows x64 EXE. Each installs
 VST3 and standalone without SoundFonts. For older 3.1.1 previews, follow

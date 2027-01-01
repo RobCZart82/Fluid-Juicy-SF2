@@ -2,6 +2,8 @@
 
 ## v1.0.0 release order
 
+See the [release review](RELEASE_AUDIT_1.0.0.md) for verified results and open checks.
+
 [Development log and evidence](DEVELOPMENT_LOG.md) · [Bug ledger](BUG_LEDGER.md)
 
 1. **Verify one candidate.** Check Windows EXE and VST3 version resources
@@ -24,7 +26,7 @@
    during sustained notes, multiple instances, sample-rate changes, offline
    tails and [headroom](REAL_BANK_ACCEPTANCE.md). Check 600 × 370 and scaled
    displays. Fix reproducible failures and rerun affected cases on the new build.
-5. **Prepare publication.** Finish separate English and Hungarian PDF manuals
+5. **Prepare publication.** Verify packaged English and Hungarian PDF manuals
    with color screenshots, matching contents, headings kept with their text,
    unsigned installation, omni and 16-part routing. Recheck final packages,
    source rebuilds and licenses. Publish only after explicit approval.
