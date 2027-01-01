@@ -18,6 +18,73 @@ from check_source_bundle import extract_sources
 import build
 
 
+class CandidateTests(unittest.TestCase):
+    def setUp(self):
+        import check_candidate as checker
+        self.checker = checker
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.commit = 'a' * 40
+        for target in checker.TARGETS:
+            self.package(target)
+
+    def package(self, target, revision=None, source_revision=None, submodule=None):
+        import zipfile
+        directory = self.root / target
+        directory.mkdir(exist_ok=True)
+        installer = directory / self.checker.TARGETS[target]
+        installer.write_bytes(b'preview')
+        archive = directory / f'fluid-juicy-sf2-{target}-development.zip'
+        system, arch = target.split('-')
+        record = dict(platform=system + '-test', arch=arch, pins=build.PINS,
+                      version=build.project_version(), source_commit=revision or self.commit)
+        with zipfile.ZipFile(archive, 'w') as package:
+            package.writestr('Fluid-Juicy-SF2/build-record.json', json.dumps(record))
+        source = directory / 'corresponding-source.tar.gz'
+        repos = {'fluid-juicy-sf2': {'revision': source_revision or self.commit}}
+        for name, (_, sha) in build.PINS.items():
+            repos['dependencies/' + name] = {'revision': sha}
+        for name in ('gcem', 'signalsmith-audio-basics'):
+            repos['dependencies/fluidsynth/' + name] = {'revision': submodule or self.commit}
+        with tarfile.open(source, 'w:gz') as bundle:
+            content = json.dumps({'repositories': repos}).encode()
+            member = tarfile.TarInfo('source-manifest.json')
+            member.size = len(content)
+            bundle.addfile(member, io.BytesIO(content))
+
+        def line(path):
+            return hashlib.sha256(path.read_bytes()).hexdigest() + '  ' + path.name + '\n'
+
+        (directory / 'SHA256SUMS.txt').write_text(line(archive) + line(source))
+        (directory / (installer.name + '.sha256')).write_text(line(installer))
+        return installer
+
+    def test_candidate(self):
+        result = self.checker.candidate(self.root, self.commit)
+        self.assertEqual(set(result['sha256']), set(self.checker.TARGETS))
+
+    def test_wrong_commit_or_submodule(self):
+        for field in ('revision', 'source_revision', 'submodule'):
+            with self.subTest(field=field):
+                self.package('windows-x86_64', **{field: 'b' * 40})
+                with self.assertRaises(ValueError):
+                    self.checker.candidate(self.root, self.commit)
+
+    def test_corrupt_missing_and_duplicate(self):
+        installer = self.package('macos-arm64')
+        installer.write_bytes(b'changed')
+        with self.assertRaisesRegex(ValueError, 'checksum'):
+            self.checker.candidate(self.root, self.commit)
+        installer.unlink()
+        with self.assertRaisesRegex(ValueError, 'found 0'):
+            self.checker.candidate(self.root, self.commit)
+        self.package('macos-arm64')
+        (self.root / 'windows-x86_64' / installer.name).touch()
+        with self.assertRaisesRegex(ValueError, 'found 2'):
+            self.checker.candidate(self.root, self.commit)
+
+
 class WindowsBinaryVersion(unittest.TestCase):
     def test_numeric_versions_must_both_match(self):
         from package_desktop import verify_pe

@@ -99,3 +99,29 @@ locations, including any VST3 copy in the user Library, before installing.
 Keep your SoundFonts and project files. This is the manual transition path.
 Test it on each platform before release, including reopening a project saved
 with the older preview.
+
+## Verify a three-platform candidate
+
+Dispatch both desktop workflows on the same master revision. Wait for successful
+runs and check that both run pages show the intended full commit. For each new
+candidate use an empty directory. Keep each downloaded artifact in its own
+subdirectory because the source archives and checksum lists share filenames.
+
+```sh
+gh run download "$ARM_RUN" --dir build/candidate
+gh run download "$DESKTOP_RUN" --dir build/candidate
+python3 scripts/check_candidate.py build/candidate --commit "$FULL_SHA" > build/candidate.json
+```
+
+Set ARM_RUN and DESKTOP_RUN to the respective numeric workflow run IDs and
+FULL_SHA to the 40-character master commit. PR builds can record a temporary
+merge commit. Use a checkout with the same project version and dependency pins.
+Only use the JSON after a successful exit. Save it alongside the two run URLs
+and the host acceptance results before the artifacts expire.
+
+The report lists SHA-256 values for the three installers, ZIPs and source
+archives. It checks the supplied sums, ZIP build records and source revision
+lists including FluidSynth submodules. It assumes intact artifact directories
+from trusted workflow runs. An installer swapped together with its checksum
+cannot be identified by these checks alone. Keep the CI payload and install
+tests, publisher warning instructions and manual REAPER checks in the process.

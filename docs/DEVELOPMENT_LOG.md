@@ -1,5 +1,15 @@
 # Development log
 
+## 2027-01-01 · Candidate verification
+
+Added a [three-platform check](INSTALLER_PREVIEW.md#verify-a-three-platform-candidate).
+Validated the tool on the previous PR artifacts at temporary merge commit
+`a96d158f1e8ecc26329d1f6f10648820953f3527`. Started separate master runs for
+`6a842ebbd77db43b892cf832c434f17af338e192` on
+[Apple Silicon](https://github.com/RobCZart82/Fluid-Juicy-SF2/actions/runs/53119840624)
+and [Intel and Windows](https://github.com/RobCZart82/Fluid-Juicy-SF2/actions/runs/53119843357).
+Host acceptance and publication remain open.
+
 ## 2026-12-29 · Local bank diagnostics
 
 Added [SF2/SF3 inventory, playback comparison and 16-channel timing](../tools/README.md).

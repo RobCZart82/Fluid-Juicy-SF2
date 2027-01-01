@@ -6,7 +6,8 @@
 
 1. **Verify one candidate.** Check Windows EXE and VST3 version resources
    against the build record. Build all three unsigned installers from one
-   revision. Record the actual build SHA, workflow links and installer hashes.
+   revision. Run the [candidate check](INSTALLER_PREVIEW.md#verify-a-three-platform-candidate)
+   and record the actual build SHA, workflow links and installer hashes.
    Keep the corresponding sources, notices and checksums with each artifact.
 2. **Start in REAPER on Apple Silicon.** Back up a 3.1.1 project and follow
    the [manual transition](INSTALLER_PREVIEW.md#transition-from-the-inherited-311-preview).
