@@ -85,3 +85,38 @@ No automatic gain changes were applied to existing sessions.
    does not use them, but the source exports still include them.
 5. Verify the final downloads and release text. Obtain explicit publication
    approval before tagging or publishing. No signing account is assumed.
+
+## Follow-up · REAPER 7.86 on Apple Silicon
+
+The local macOS 26.7.5 arm64 build at `f53e66f` passed 9 CTest cases,
+28 Python tests, source verification and expanded PKG checks. The standalone
+opened and toggled between Legacy omni and 16-part mode. The Mixer controls
+were available only in 16-part mode.
+
+REAPER used an isolated profile, one VST3 and 16 MIDI-only sends. The copied
+bundle had a distinct filename so the installed 3.1.1 preview could remain
+in place. The inner executable matched the local packaged binary (SHA-256
+`eb173cb7d57a0e077351f8312e773d3bca659cde00ff7b5fdae3771ee0fc155f`).
+
+- After project save and reopen the expected 440/880 Hz fixture assignments
+  rendered on all 16 channels at both 44.1 and 48 kHz. Channel 10 used the
+  synthetic drum preset. Alternating CC7 and CC11 values silenced only the
+  targeted parts. CC10 alternated the dominant output channel as expected.
+- A project saved with the installed 3.1.1 preview was copied with just the
+  VST3 filename and render destination changed. The 16-second, 24-bit stereo
+  PCM at 44.1 kHz matched exactly across versions. This covers a controlled
+  project copy. In-place installer migration is still open.
+- TyRoland Fixedup10 and Live HQ Natural V3.0 each rendered all 16 successive
+  note windows including a drum hit. An independent build from the same
+  source tree at temporary merge commit `44e9999` matched all seven synthetic
+  renders. One pair of real-bank renders varied slightly (left-channel
+  correlations 0.99982 and 0.99966). The next repeat matched both original
+  PCM streams exactly. The cause of the variation remains open.
+- With two copies available REAPER initially resolved the installed preview
+  after a rescan. Reopening and checking the loaded path confirmed the test
+  version before rendering. Keep only one copy in normal scan paths.
+
+The three-platform rehearsal used local arm64 and hosted Intel/Windows
+artifacts at `44e9999`. All 11 staged checksums verified. Repeat on the final
+master build. Live performance, full installer replacement, long sessions,
+minimum OS and non-Apple-Silicon host acceptance remain outstanding.

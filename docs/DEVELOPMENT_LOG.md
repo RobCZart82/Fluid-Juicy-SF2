@@ -1,5 +1,13 @@
 # Development log
 
+## 2027-01-01 · Host verification and runner availability
+
+Recorded the [REAPER test results](RELEASE_AUDIT_1.0.0.md#follow-up--reaper-786-on-apple-silicon)
+and a three-platform staging rehearsal. The macOS 26 hosted arm64 jobs failed
+to acquire a runner on three attempts. Switched the native job to macOS 15
+with the same arm64 assertion, processor, source, packaging and install checks.
+The Intel job stays on macos-15-intel.
+
 ## 2027-01-01 · Stable release review
 
 [Audit and remaining checks](RELEASE_AUDIT_1.0.0.md) · [Draft notes](RELEASE_NOTES_1.0.0.md)
