@@ -33,3 +33,11 @@ audio outputs are outside this version.
 Back up projects and SoundFonts. Earlier previews may display 3.1.1.
 Follow the manual's migration steps and test recall on a copy before switching
 existing work. Keep only one VST3 copy in the host's scan paths.
+
+## Sources and acknowledgements
+
+Download the matching platform and architecture's -source.tar.gz beside
+your installer for the application, dependencies and build scripts.
+See LICENSE.txt, THIRD-PARTY.txt and THIRD-PARTY.zip in the application
+folder on Windows or /Library/Application Support/Fluid Juicy SF2 on macOS.
+This software is based in part on the work of the Independent JPEG Group.

@@ -22,7 +22,7 @@ try {
         $relative = $entry.FullName.Substring('Fluid-Juicy-SF2/'.Length)
         if ($relative.StartsWith('Fluid_Juicy_SF2.vst3/')) {
             $target = Join-Path $plugin ($relative.Substring('Fluid_Juicy_SF2.vst3/'.Length).Replace('/', [IO.Path]::DirectorySeparatorChar))
-        } elseif ($relative -in @('Fluid_Juicy_SF2.exe', 'LICENSE.txt', 'build-record.json', 'binary-verification.json')) {
+        } elseif ($relative -in @('Fluid_Juicy_SF2.exe', 'LICENSE.txt', 'THIRD-PARTY.txt', 'THIRD-PARTY.zip', 'build-record.json', 'binary-verification.json')) {
             $target = Join-Path $app $relative
         } elseif ($relative -like 'Fluid-Juicy-SF2-Installation-*.pdf') {
             $target = Join-Path (Join-Path $app 'Documentation') $relative
@@ -37,7 +37,9 @@ $required = @(
     (Join-Path $plugin 'Contents\x86_64-win\Fluid_Juicy_SF2.vst3'),
     (Join-Path $app 'Documentation\Fluid-Juicy-SF2-Installation-EN.pdf'),
     (Join-Path $app 'Documentation\Fluid-Juicy-SF2-Installation-HU.pdf'),
-    (Join-Path $app 'LICENSE.txt')
+    (Join-Path $app 'LICENSE.txt'),
+    (Join-Path $app 'THIRD-PARTY.txt'),
+    (Join-Path $app 'THIRD-PARTY.zip')
 )
 foreach ($file in $required) {
     if (!$expected.ContainsKey($file)) { throw "Missing expected ZIP entry: $file" }

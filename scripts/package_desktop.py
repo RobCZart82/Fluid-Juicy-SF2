@@ -16,6 +16,7 @@ import subprocess
 import tarfile
 import tempfile
 
+from notices import collect_notices
 from build import ROOT, PINS, clean_revision, desktop_products, product_manifest, project_version, run
 
 
@@ -193,6 +194,8 @@ def main():
             'No SoundFonts included. Keep corresponding-source.tar.gz with this package;\n'
             'it contains complete pinned build sources and dependency license notices.\n', encoding='utf-8')
         archive_sources(distribution / 'corresponding-source.tar.gz', sources, source_commit)
+        shutil.copy2(ROOT / 'THIRD-PARTY.txt', stage)
+        collect_notices(distribution / 'corresponding-source.tar.gz', stage / 'THIRD-PARTY.zip')
         zip_path = distribution / (package_name + '.zip')
         if system == 'Darwin':
             run('ditto', '-c', '-k', '--sequesterRsrc', '--keepParent', stage, zip_path)

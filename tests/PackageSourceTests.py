@@ -152,7 +152,8 @@ class MacInstallerVersion(unittest.TestCase):
             (root / 'build-record.json').write_text('{"version":"1.0.0"}', encoding='utf-8')
             (root / 'binary-verification.json').write_text(
                 json.dumps({name: {'architecture': 'arm64'} for name in products}))
-            (root / 'LICENSE.txt').touch()
+            for name in ('LICENSE.txt', 'THIRD-PARTY.txt', 'THIRD-PARTY.zip'):
+                (root / name).touch()
             for name in products:
                 info = root / name / 'Contents/Info.plist'
                 info.parent.mkdir(parents=True)
@@ -267,3 +268,31 @@ class SourcePackaging(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class NoticeTests(unittest.TestCase):
+    def test_exact_license_bytes_and_missing_or_legacy_inputs(self):
+        import notices
+        import zipfile
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / 'source.tar.gz'
+            target = Path(directory) / 'notices.zip'
+            def make(names):
+                with tarfile.open(source, 'w:gz') as archive:
+                    for name in names:
+                        data = name.encode() + b'\r\n'
+                        member = tarfile.TarInfo(name)
+                        member.size = len(data)
+                        archive.addfile(member, io.BytesIO(data))
+            files = ['dependencies/' + name for name in sorted(notices.REQUIRED)]
+            make(files)
+            notices.collect_notices(source, target)
+            with zipfile.ZipFile(target) as package:
+                for name in notices.REQUIRED:
+                    self.assertEqual(package.read(name), b'dependencies/' + name.encode() + b'\r\n')
+            make(files[:-1])
+            with self.assertRaisesRegex(ValueError, 'Missing dependency'):
+                notices.collect_notices(source, target)
+            make(files + ['fluid-juicy-sf2/archives/legacy/old.dll'])
+            with self.assertRaisesRegex(ValueError, 'Historical files'):
+                notices.collect_notices(source, target)

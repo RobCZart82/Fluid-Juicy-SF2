@@ -120,3 +120,22 @@ The three-platform rehearsal used local arm64 and hosted Intel/Windows
 artifacts at `44e9999`. All 11 staged checksums verified. Repeat on the final
 master build. Live performance, full installer replacement, long sessions,
 minimum OS and non-Apple-Silicon host acceptance remain outstanding.
+
+## Distribution review following 9a0260e
+
+Hold the previous candidate. Its source archives include 45 unused historical
+libraries and its installers omit the separate dependency notices. Rebuild all
+three targets. Git archive now omits /archives while preserving the checkout.
+This change does not address distribution of historical files in Git history.
+
+Check THIRD-PARTY.txt and THIRD-PARTY.zip alongside LICENSE.txt in the Windows
+application folder and /Library/Application Support/Fluid Juicy SF2 on Mac.
+The ZIP collects upstream texts from the corresponding source tarball,
+including JUCE's SPDX inventory. It is an inventory of available notices,
+not a claim that every optional library was linked. Review any embedded
+header-only notices and installer runtime terms before publication.
+
+Keep each matching source archive beside its installer at the same download
+location, with clear links and no extra charge. Verify a modified LGPL library
+can be rebuilt and relinked in a separate development tree. The release build
+checks exact hashes and is not itself a modified-library workflow.

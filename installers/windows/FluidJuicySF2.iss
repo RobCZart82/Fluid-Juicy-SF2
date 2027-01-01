@@ -23,6 +23,8 @@ RestartApplications=no
 Source: "{#InputDir}\Fluid_Juicy_SF2.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#InputDir}\Fluid_Juicy_SF2.vst3\*"; DestDir: "{commoncf64}\VST3\Fluid_Juicy_SF2.vst3"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "{#InputDir}\LICENSE.txt"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#InputDir}\THIRD-PARTY.txt"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#InputDir}\THIRD-PARTY.zip"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#InputDir}\build-record.json"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#InputDir}\binary-verification.json"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#InputDir}\Fluid-Juicy-SF2-Installation-*.pdf"; DestDir: "{app}\Documentation"; Flags: ignoreversion

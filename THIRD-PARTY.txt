@@ -1,0 +1,20 @@
+Fluid Juicy SF2 1.0.0 | RobCZart82
+Derived from Alex Birch's juicysfplugin. Changes for 1.0.0 include the
+desktop build, multitimbral playback, user interface and installers.
+See LICENSE.txt (GPLv3) and THIRD-PARTY.zip for the upstream notices.
+Distributed without warranty. No SoundFont is included.
+
+JUCE 9 is used under AGPLv3. GPLv3 section 13 permits combination with
+AGPLv3 code. The original licenses remain applicable to their respective
+parts. See JUCE/LICENSE.md, JUCE/JUCE.spdx.json and LICENSE-AGPL.md
+in the enclosed notice collection. The older JUCE keyboard adaptation
+uses the GPLv3 option described in SurjectiveMidiKeyboardComponent.cpp.
+
+FluidSynth and libsndfile are used under LGPL 2.1. To modify and relink,
+download the matching platform source tar.gz next to your installer at
+https://github.com/RobCZart82/Fluid-Juicy-SF2/releases
+and follow the enclosed source build instructions. Retain the source
+and license texts when redistributing. See the upstream notices for
+GCEM, Signalsmith, Ogg, Vorbis, FLAC, Opus and the VST3 SDK.
+This software is based in part on the work of the Independent JPEG Group.
+The collection includes notices for optional and build-only components.
