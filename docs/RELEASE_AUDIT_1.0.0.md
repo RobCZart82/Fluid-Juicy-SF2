@@ -36,6 +36,23 @@ staging tool require a fresh package set. Do not tag earlier preview downloads.
   matching documentation, all 11 staged file hashes verified. The Windows
   project license also required CRLF normalization for text comparison.
 
+## Package rehearsal
+
+The [master Intel and Windows run](https://github.com/RobCZart82/Fluid-Juicy-SF2/actions/runs/53119843357)
+passed. For these two downloads, local verification confirmed the master
+revision, dependency pins, source manifest, platform, version and checksums.
+These hashes identify earlier test installers with the old guides.
+
+| Target | Installer SHA-256 |
+| --- | --- |
+| macOS Intel | `937cd2eaad470ecedbf11c345c168e014a950578bc1a2af99f2ea0f905416c09` |
+| Windows x64 | `ac7c3021f5fdf4eb34198d1e8551e3ca357997b3164598b40fdc89861b5ebc74` |
+
+A separate local arm64 packaging smoke test paired the PR #44 binaries with
+the new manuals. The expanded PKG matched the input bundles and both PDFs,
+and both ad-hoc signatures verified. This temporary package was never installed
+or designated for release. All 28 Python tests passed on macOS.
+
 ## Audio results
 
 Local processor audit at 44.1 kHz, 64 samples, default Output, 16 simultaneous
