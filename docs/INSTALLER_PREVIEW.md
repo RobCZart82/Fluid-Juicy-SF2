@@ -125,3 +125,25 @@ lists including FluidSynth submodules. It assumes intact artifact directories
 from trusted workflow runs. An installer swapped together with its checksum
 cannot be identified by these checks alone. Keep the CI payload and install
 tests, publisher warning instructions and manual REAPER checks in the process.
+
+## Local review folder
+
+After both master workflows pass, use the same checkout and downloaded layout
+as the candidate check. Choose an output directory that does not exist.
+
+```sh
+python3 scripts/stage_candidate.py build/candidate build/review --commit "$FULL_SHA"
+(cd build/review && shasum -a 256 -c SHA256SUMS.txt)
+```
+
+This prepares local copies with versioned download names. It preserves the
+installer bytes and keeps the original source archive per target. The two
+manuals and project license must match the ZIP in every artifact. Review
+candidate.json and the [draft release notes](RELEASE_NOTES_1.0.0.md) before
+choosing public assets. Staging creates no Git tag or GitHub release.
+
+Manual sources live in docs/install with the editor captures. Retain the
+Installation filenames in the repository for installer compatibility.
+To regenerate the PDFs, use Python with ReportLab and pass regular and bold
+Unicode TrueType fonts to `python3 scripts/render_manuals.py REGULAR.ttf BOLD.ttf`.
+Each second-level Markdown heading starts a new page. Check all pages after edits.

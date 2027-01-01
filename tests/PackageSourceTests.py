@@ -41,6 +41,12 @@ class CandidateTests(unittest.TestCase):
                       version=build.project_version(), source_commit=revision or self.commit)
         with zipfile.ZipFile(archive, 'w') as package:
             package.writestr('Fluid-Juicy-SF2/build-record.json', json.dumps(record))
+            license_text = (build.ROOT / 'LICENSE.txt').read_text(encoding='utf-8')
+            if system == 'windows':
+                license_text = license_text.replace('\n', '\r\n')
+            package.writestr('Fluid-Juicy-SF2/LICENSE.txt', license_text)
+            for manual in (build.ROOT / 'docs/install').glob('*.pdf'):
+                package.write(manual, 'Fluid-Juicy-SF2/' + manual.name)
         source = directory / 'corresponding-source.tar.gz'
         repos = {'fluid-juicy-sf2': {'revision': source_revision or self.commit}}
         for name, (_, sha) in build.PINS.items():
@@ -59,6 +65,31 @@ class CandidateTests(unittest.TestCase):
         (directory / 'SHA256SUMS.txt').write_text(line(archive) + line(source))
         (directory / (installer.name + '.sha256')).write_text(line(installer))
         return installer
+
+    def test_stage_review_folder(self):
+        from stage_candidate import stage
+        output = self.root / 'review'
+        stage(self.root, output, self.commit)
+        self.assertEqual(len(list(output.glob('*.pkg'))), 2)
+        self.assertEqual(len(list(output.glob('*.exe'))), 1)
+        self.assertEqual(len(list(output.glob('*.tar.gz'))), 3)
+        self.assertEqual(len(list(output.glob('*.pdf'))), 2)
+        for line in (output / 'SHA256SUMS.txt').read_text().splitlines():
+            sha, name = line.split('  ')
+            self.assertEqual(sha, hashlib.sha256((output / name).read_bytes()).hexdigest())
+        with self.assertRaises(FileExistsError):
+            stage(self.root, output, self.commit)
+
+    def test_stale_manual_never_leaves_a_review_folder(self):
+        from stage_candidate import stage
+        output = self.root / 'review'
+        with patch('stage_candidate.ROOT', self.root):
+            manuals = self.root / 'docs/install'
+            manuals.mkdir(parents=True)
+            (manuals / 'Fluid-Juicy-SF2-Installation-EN.pdf').write_bytes(b'changed')
+            with self.assertRaisesRegex(ValueError, 'current EN manual'):
+                stage(self.root, output, self.commit)
+        self.assertFalse(output.exists())
 
     def test_candidate(self):
         result = self.checker.candidate(self.root, self.commit)

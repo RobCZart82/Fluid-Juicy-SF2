@@ -1,5 +1,13 @@
 # Development log
 
+## 2027-01-01 · Stable release review
+
+[Audit and remaining checks](RELEASE_AUDIT_1.0.0.md) · [Draft notes](RELEASE_NOTES_1.0.0.md)
+
+Rebuilt from the exported sources, tested the packaged VST3 and rechecked three
+real banks. Expanded both installation PDFs into illustrated manuals and added
+a local review stage that rejects older manuals. Publication remains on hold.
+
 ## 2027-01-01 · Candidate verification
 
 Added a [three-platform check](INSTALLER_PREVIEW.md#verify-a-three-platform-candidate).
