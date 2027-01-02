@@ -56,7 +56,7 @@ def main():
                 raise RuntimeError(f'Expected {args.arch}, got {actual}')
 
         support = payload_root / 'Library/Application Support/Fluid Juicy SF2'
-        for name in ('LICENSE.txt', 'build-record.json', 'binary-verification.json',
+        for name in ('LICENSE.txt', 'THIRD-PARTY.txt', 'THIRD-PARTY.zip', 'build-record.json', 'binary-verification.json',
                      'Fluid-Juicy-SF2-Installation-EN.pdf',
                      'Fluid-Juicy-SF2-Installation-HU.pdf'):
             if (support / name).read_bytes() != (source / name).read_bytes():

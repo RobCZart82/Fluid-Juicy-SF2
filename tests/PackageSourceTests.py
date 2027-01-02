@@ -45,6 +45,13 @@ class CandidateTests(unittest.TestCase):
             if system == 'windows':
                 license_text = license_text.replace('\n', '\r\n')
             package.writestr('Fluid-Juicy-SF2/LICENSE.txt', license_text)
+            from notices import REQUIRED
+            texts = io.BytesIO()
+            with zipfile.ZipFile(texts, 'w') as legal:
+                for name in REQUIRED:
+                    legal.writestr(name, b'notice')
+            package.writestr('Fluid-Juicy-SF2/THIRD-PARTY.zip', texts.getvalue())
+            package.write(build.ROOT / 'THIRD-PARTY.txt', 'Fluid-Juicy-SF2/THIRD-PARTY.txt')
             for manual in (build.ROOT / 'docs/install').glob('*.pdf'):
                 package.write(manual, 'Fluid-Juicy-SF2/' + manual.name)
         source = directory / 'corresponding-source.tar.gz'
@@ -54,6 +61,10 @@ class CandidateTests(unittest.TestCase):
         for name in ('gcem', 'signalsmith-audio-basics'):
             repos['dependencies/fluidsynth/' + name] = {'revision': submodule or self.commit}
         with tarfile.open(source, 'w:gz') as bundle:
+            for name in REQUIRED:
+                entry = tarfile.TarInfo('dependencies/' + name)
+                entry.size = 6
+                bundle.addfile(entry, io.BytesIO(b'notice'))
             content = json.dumps({'repositories': repos}).encode()
             member = tarfile.TarInfo('source-manifest.json')
             member.size = len(content)
@@ -152,7 +163,8 @@ class MacInstallerVersion(unittest.TestCase):
             (root / 'build-record.json').write_text('{"version":"1.0.0"}', encoding='utf-8')
             (root / 'binary-verification.json').write_text(
                 json.dumps({name: {'architecture': 'arm64'} for name in products}))
-            (root / 'LICENSE.txt').touch()
+            for name in ('LICENSE.txt', 'THIRD-PARTY.txt', 'THIRD-PARTY.zip'):
+                (root / name).touch()
             for name in products:
                 info = root / name / 'Contents/Info.plist'
                 info.parent.mkdir(parents=True)
@@ -263,6 +275,34 @@ class SourcePackaging(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, r'Source archive failed:.*exit [1-9].*fatal:'):
                 with git_source_archive(Path(directory), 'HEAD'):
                     self.fail('failed producer must not return an archive')
+
+
+class NoticeTests(unittest.TestCase):
+    def test_exact_license_bytes_and_missing_or_legacy_inputs(self):
+        import notices
+        import zipfile
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / 'source.tar.gz'
+            target = Path(directory) / 'notices.zip'
+            def make(names):
+                with tarfile.open(source, 'w:gz') as archive:
+                    for name in names:
+                        data = name.encode() + b'\r\n'
+                        member = tarfile.TarInfo(name)
+                        member.size = len(data)
+                        archive.addfile(member, io.BytesIO(data))
+            files = ['dependencies/' + name for name in sorted(notices.REQUIRED)]
+            make(files)
+            notices.collect_notices(source, target)
+            with zipfile.ZipFile(target) as package:
+                for name in notices.REQUIRED:
+                    self.assertEqual(package.read(name), b'dependencies/' + name.encode() + b'\r\n')
+            make(files[:-1])
+            with self.assertRaisesRegex(ValueError, 'Missing dependency'):
+                notices.collect_notices(source, target)
+            make(files + ['fluid-juicy-sf2/archives/legacy/old.dll'])
+            with self.assertRaisesRegex(ValueError, 'Historical files'):
+                notices.collect_notices(source, target)
 
 
 if __name__ == '__main__':

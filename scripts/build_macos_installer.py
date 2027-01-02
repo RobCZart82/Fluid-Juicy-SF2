@@ -54,7 +54,7 @@ def main():
             shutil.copytree(source / name, target, symlinks=True)
         notices = root / 'Library/Application Support/Fluid Juicy SF2'
         notices.mkdir(parents=True)
-        for name in ('LICENSE.txt', 'build-record.json', 'binary-verification.json'):
+        for name in ('LICENSE.txt', 'THIRD-PARTY.txt', 'THIRD-PARTY.zip', 'build-record.json', 'binary-verification.json'):
             shutil.copy2(source / name, notices / name)
         for guide in source.glob('Fluid-Juicy-SF2-Installation-*.pdf'):
             shutil.copy2(guide, notices / guide.name)
